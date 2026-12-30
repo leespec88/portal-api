@@ -1,0 +1,16 @@
+{
+    "permissions": {
+      "allow": [
+        "Bash(git status:*)",
+        "Bash(git diff:*)",
+        "Bash(git log:*)",
+        "Bash(git show:*)",
+        "Bash(mvn:*)",
+        "Bash(./gradlew:*)"
+      ],
+      "deny": [
+        "Bash(cat .env*)",
+        "Bash(cat ./secrets/*)"
+      ]
+    }
+  }

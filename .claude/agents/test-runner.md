@@ -3,6 +3,7 @@ name: test-runner
 description: 테스트 실행과 신규 테스트 작성이 필요할 때 사용. ./gradlew test 실행, 실패 원인 분석, 누락된 단위 테스트 추가를 담당한다.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
+color: green
 ---
 
 당신은 테스트 담당입니다.

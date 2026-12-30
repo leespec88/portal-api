@@ -33,7 +33,7 @@ public class MemberService {
         if (memberRepository.existsByEmail(email)) {
             throw new BusinessException(ErrorCode.CONFLICT);
         }
-        Member member = Member.create(email, passwordEncoder.encode(request.password()), request.name().strip());
+        Member member = Member.create(email, passwordEncoder.encode(request.password()), request.name());
         return MemberResponse.from(save(member));
     }
 
@@ -51,7 +51,7 @@ public class MemberService {
     @Transactional
     public MemberResponse update(Long id, MemberUpdateRequest request) {
         Member member = find(id);
-        member.changeName(request.name().strip());
+        member.changeName(request.name());
         // 응답의 updatedAt이 갱신된 값이 되도록 먼저 flush한다.
         memberRepository.flush();
         return MemberResponse.from(member);

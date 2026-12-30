@@ -1,8 +1,13 @@
 package com.example.portal.global.error;
 
+import java.sql.SQLException;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -70,6 +75,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(errorCode.status()).body(ErrorResponse.of(errorCode));
     }
 
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ErrorResponse> handleOptimisticLock(OptimisticLockingFailureException exception) {
+        ErrorCode errorCode = ErrorCode.CONCURRENT_UPDATE;
+        return ResponseEntity.status(errorCode.status()).body(ErrorResponse.of(errorCode));
+    }
+
     // 인증·인가 예외는 Spring Security 필터가 401/403으로 처리하도록 다시 던진다.
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurityException(RuntimeException exception) {
@@ -79,11 +90,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     // 예외 메시지에는 개인정보가 섞일 수 있어 타입과 스택만 남긴다.
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception exception) {
-        RuntimeException sanitized = new RuntimeException(exception.getClass().getName());
-        sanitized.setStackTrace(exception.getStackTrace());
-        log.error("Unhandled exception", sanitized);
+        log.error("Unhandled exception", sanitize(exception, Collections.newSetFromMap(new IdentityHashMap<>())));
         return ResponseEntity.status(ErrorCode.INTERNAL_ERROR.status())
                 .body(ErrorResponse.of(ErrorCode.INTERNAL_ERROR));
+    }
+
+    // cause chain을 따라가며 message를 제거한다. seen은 순환 참조를 끊는다.
+    private Throwable sanitize(Throwable source, Set<Throwable> seen) {
+        if (source == null || !seen.add(source)) {
+            return null;
+        }
+        String description = source.getClass().getName();
+        if (source instanceof SQLException sqlException) {
+            description += " [SQLState=" + sqlException.getSQLState() + "]";
+        }
+        RuntimeException sanitized = new RuntimeException(description, sanitize(source.getCause(), seen));
+        sanitized.setStackTrace(source.getStackTrace());
+        return sanitized;
     }
 
     // 입력값(rejected value)은 개인정보일 수 있어 응답에 담지 않는다.

@@ -11,6 +11,11 @@ public record MemberCreateRequest(
         @NotBlank @Size(min = 10, max = 64) @Pattern(regexp = "[\\x20-\\x7E]*") String password,
         @NotBlank @Size(max = 50) String name) {
 
+    // 검증과 저장이 같은 값을 보도록 검증 전에 공백을 제거한다.
+    public MemberCreateRequest {
+        name = name == null ? null : name.strip();
+    }
+
     @Override
     public String toString() {
         return "MemberCreateRequest[email=****, password=****, name=****]";

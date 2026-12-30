@@ -27,6 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class MemberController {
 
+    private static final int MAX_PAGE_SIZE = 100;
+    // offset(page * size)이 int 범위를 넘지 않는 상한
+    private static final int MAX_PAGE = Integer.MAX_VALUE / MAX_PAGE_SIZE;
+
     private final MemberService memberService;
 
     @PostMapping
@@ -43,8 +47,8 @@ public class MemberController {
 
     @GetMapping
     public ApiResponse<MemberPageResponse> getPage(
-            @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
-            @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(100) int size) {
+            @RequestParam(name = "page", defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
+            @RequestParam(name = "size", defaultValue = "20") @Min(1) @Max(MAX_PAGE_SIZE) int size) {
         return ApiResponse.of(memberService.getPage(page, size));
     }
 

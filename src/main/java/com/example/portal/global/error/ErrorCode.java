@@ -11,6 +11,8 @@ public enum ErrorCode {
     NOT_FOUND(HttpStatus.NOT_FOUND, "대상을 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 HTTP 메서드입니다."),
     CONFLICT(HttpStatus.CONFLICT, "이미 존재하는 데이터입니다."),
+    // from(409)는 먼저 선언된 CONFLICT를 사용한다.
+    CONCURRENT_UPDATE(HttpStatus.CONFLICT, "다른 요청에서 먼저 변경되었습니다. 다시 시도해 주세요."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다.");
 
     private final HttpStatus status;

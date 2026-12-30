@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -27,6 +28,11 @@ public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // 동시 수정이 앞선 변경(예: 비활성화)을 덮어쓰지 않도록 한다.
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     @Column(nullable = false, length = 254)
     private String email;

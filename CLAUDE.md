@@ -37,6 +37,7 @@
 - 스키마 변경은 반드시 Flyway 마이그레이션 파일로 한다.
   - 경로: `src/main/resources/db/migration/V{번호}__{설명}.sql`
 - 이미 적용된 마이그레이션 파일은 수정하지 않는다. 변경이 필요하면 새 버전 파일을 추가한다.
+- 테이블명은 `tb_` 접두사를 붙인다(예: `tb_members`). Flyway가 관리하는 `flyway_schema_history`는 예외다.
 - `spring.jpa.hibernate.ddl-auto`는 `validate`를 유지한다. `update`, `create`는 사용하지 않는다.
 - Entity 연관관계의 지연 로딩은 Service 계층 안에서 끝낸다. `open-in-view`는 `false`를 유지한다.
 - N+1 문제는 QueryDSL 또는 `fetch join`으로 해결하고, 쿼리 수는 테스트에서 확인한다.

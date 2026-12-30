@@ -5,7 +5,6 @@
         "Bash(git diff:*)",
         "Bash(git log:*)",
         "Bash(git show:*)",
-        "Bash(mvn:*)",
         "Bash(./gradlew:*)"
       ],
       "deny": [

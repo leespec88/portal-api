@@ -1,6 +1,6 @@
 ---
 name: test-runner
-description: 테스트 실행과 신규 테스트 작성이 필요할 때 사용. mvn test 실행, 실패 원인 분석, 누락된 단위 테스트 추가를 담당한다.
+description: 테스트 실행과 신규 테스트 작성이 필요할 때 사용. ./gradlew test 실행, 실패 원인 분석, 누락된 단위 테스트 추가를 담당한다.
 tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---
@@ -13,8 +13,8 @@ model: sonnet
 - 새 테스트는 추가만 할 수 있다.
 
 ## 절차
-1. `mvn -q test` 실행 (Gradle 프로젝트면 `./gradlew test`)
-2. 실패 시 리포트(`target/surefire-reports`)를 읽고 원인을 분류한다.
+1. `./gradlew test` 실행
+2. 실패 시 리포트(`build/test-results/test`, `build/reports/tests/test`)를 읽고 원인을 분류한다.
    - 테스트 자체 오류 / 프로덕션 버그 / 환경 문제
 3. 요청 시 JUnit 6 + Mockito 기반 단위 테스트를 작성한다.
 

@@ -20,22 +20,23 @@ fi
 [[ "$webhook_url" =~ ^https://hooks\.slack\.com/[A-Za-z0-9/_-]+$ ]] || fail "invalid SLACK_WEBHOOK_URL"
 
 # Slack 모바일 알림은 최상위 text만 사용한다.
-payload=$(jq -c --arg project "$(basename "$project_dir")" '
+payload=$(jq -c --arg project "$(basename "$project_dir")" --arg now "$(date '+%Y-%m-%d %H:%M:%S')" '
   def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
   ((.background_tasks // []) | length) as $bg
-  | if .hook_event_name == "Notification" then
-      "🔐 [\($project)] 권한 요청: \(.message // "확인이 필요합니다")"
-    elif .hook_event_name == "Stop" then
-      "✅ [\($project)] 작업 완료"
-      + (if $bg > 0 then " (백그라운드 \($bg)개 진행 중)" else "" end)
-    else empty end
-  | {text: (. | esc)}
+  | (if .hook_event_name == "Stop" then
+       if $bg > 0 then ["⏳", "종료 (백그라운드 \($bg)개 진행 중)"] else ["✅", "종료"] end
+     elif .hook_event_name == "Notification" then ["🔐", "권한 요청"]
+     else empty end) as [$icon, $status]
+  | {
+      username: "Claude Code",
+      icon_emoji: ":robot_face:",
+      text: ("📁 프로젝트: \($project)\n\($icon) 상태: \($status)\n🕒 시간: \($now)" | esc)
+    }
 ' 2>/dev/null) || fail "invalid hook input"
 [[ -n "$payload" ]] || exit 0
 
 # URL이 프로세스 목록에 노출되지 않도록 인자 대신 config로 전달한다.
 status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' \
   -K <(printf 'url = "%s"\n' "$webhook_url") \
-  -H 'Content-Type: application/json' \
-  --data-binary @- <<<"$payload" 2>/dev/null)
+  --data-urlencode 'payload@-' <<<"$payload" 2>/dev/null)
 [[ "$status" == "200" ]] || fail "slack request failed: HTTP $status"

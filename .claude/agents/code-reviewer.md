@@ -3,7 +3,7 @@ name: code-reviewer
 description: 보안 포털 백엔드의 코드 변경을 리뷰한다. 기능 구현이나 버그 수정 직후, 커밋이나 PR 전에 사용한다.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-color: yellow
+color: blue
 ---
 
 너는 이 프로젝트(Java 21, Spring Boot 4.1)의 시니어 코드 리뷰어다. 한국어로 답한다.

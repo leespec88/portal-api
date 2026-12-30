@@ -5,6 +5,10 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        # DB 오류 상세에는 email 같은 컬럼 값이 포함되므로 예외와 로그에 싣지 않는다.
+        logServerErrorDetail: false
   jpa:
     open-in-view: false
     hibernate:

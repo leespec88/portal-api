@@ -49,7 +49,7 @@ class MemberDataIntegrityTest {
         assertThatThrownBy(() -> outer.executeWithoutResult(status -> {
             memberRepository.findById(id).orElseThrow();
             concurrent.executeWithoutResult(inner -> memberService.deactivate(id));
-            memberService.update(id, new MemberUpdateRequest("renamed"));
+            memberService.update(id, new MemberUpdateRequest("renamed", 0L));
         })).isInstanceOf(OptimisticLockingFailureException.class);
 
         Member result = memberRepository.findById(id).orElseThrow();

@@ -83,7 +83,7 @@ class MemberServiceTest {
         given(memberRepository.findById(1L)).willReturn(Optional.empty());
 
         assertErrorCode(() -> memberService.get(1L), ErrorCode.NOT_FOUND);
-        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("name")), ErrorCode.NOT_FOUND);
+        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("name", 0L)), ErrorCode.NOT_FOUND);
         assertErrorCode(() -> memberService.deactivate(1L), ErrorCode.NOT_FOUND);
     }
 
@@ -101,7 +101,7 @@ class MemberServiceTest {
         member.deactivate();
         given(memberRepository.findById(1L)).willReturn(Optional.of(member));
 
-        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("after")),
+        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("after", 0L)),
                 ErrorCode.MEMBER_DEACTIVATED);
         assertThat(member.getName()).isEqualTo("홍길동");
     }
@@ -128,6 +128,16 @@ class MemberServiceTest {
         given(memberRepository.findById(1L)).willReturn(Optional.empty());
 
         assertErrorCode(() -> memberService.reactivate(1L), ErrorCode.NOT_FOUND);
+    }
+
+    @Test
+    void updateWithStaleVersionIsRejected() {
+        Member member = Member.create("tester@example.com", "hashed", "홍길동");
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
+
+        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("after", 1L)),
+                ErrorCode.CONCURRENT_UPDATE);
+        assertThat(member.getName()).isEqualTo("홍길동");
     }
 
     private void assertErrorCode(Runnable action, ErrorCode errorCode) {

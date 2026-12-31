@@ -55,6 +55,10 @@ public class MemberService {
         if (member.getStatus() == MemberStatus.DEACTIVATED) {
             throw new BusinessException(ErrorCode.MEMBER_DEACTIVATED);
         }
+        // 조회 이후 다른 요청이 먼저 변경했으면 덮어쓰지 않는다.
+        if (member.getVersion() != request.version()) {
+            throw new BusinessException(ErrorCode.CONCURRENT_UPDATE);
+        }
         member.changeName(request.name());
         // 응답의 updatedAt이 갱신된 값이 되도록 먼저 flush한다.
         memberRepository.flush();

@@ -41,11 +41,20 @@ class MemberControllerBoundaryTest {
 
     // 공백, 전각 공백, 누락
     @ParameterizedTest
-    @ValueSource(strings = {"{\"name\":\"   \"}", "{\"name\":\"\\u3000\"}", "{}"})
+    @ValueSource(strings = {
+        "{\"name\":\"   \",\"version\":0}", "{\"name\":\"\\u3000\",\"version\":0}", "{\"version\":0}"})
     void blankNameReturns400(String body) throws Exception {
         mockMvc.perform(updateRequest(body).with(admin).with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void missingVersionReturns400() throws Exception {
+        mockMvc.perform(updateRequest("{\"name\":\"after\"}").with(admin).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("version"));
         verifyNoInteractions(memberService);
     }
 
@@ -61,14 +70,14 @@ class MemberControllerBoundaryTest {
     void concurrentUpdateReturns409() throws Exception {
         given(memberService.update(eq(1L), any())).willThrow(new OptimisticLockingFailureException("stale"));
 
-        mockMvc.perform(updateRequest("{\"name\":\"after\"}").with(admin).with(csrf()))
+        mockMvc.perform(updateRequest("{\"name\":\"after\",\"version\":0}").with(admin).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"));
     }
 
     @Test
     void anonymousWriteReturns401() throws Exception {
-        mockMvc.perform(updateRequest("{\"name\":\"after\"}").with(csrf()))
+        mockMvc.perform(updateRequest("{\"name\":\"after\",\"version\":0}").with(csrf()))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(delete("/api/v1/members/1").with(csrf()))
                 .andExpect(status().isUnauthorized());
@@ -77,7 +86,7 @@ class MemberControllerBoundaryTest {
 
     @Test
     void nonAdminWriteReturns403() throws Exception {
-        mockMvc.perform(updateRequest("{\"name\":\"after\"}").with(user("tester")).with(csrf()))
+        mockMvc.perform(updateRequest("{\"name\":\"after\",\"version\":0}").with(user("tester")).with(csrf()))
                 .andExpect(status().isForbidden());
         mockMvc.perform(delete("/api/v1/members/1").with(user("tester")).with(csrf()))
                 .andExpect(status().isForbidden());

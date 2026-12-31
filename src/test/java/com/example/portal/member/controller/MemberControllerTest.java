@@ -48,7 +48,7 @@ class MemberControllerTest {
     @Test
     void createReturns201WithLocationAndWithoutPassword() throws Exception {
         given(memberService.create(any())).willReturn(new MemberResponse(
-                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now()));
+                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now(), 0L));
 
         mockMvc.perform(createRequest(VALID_BODY).with(admin))
                 .andExpect(status().isCreated())
@@ -104,7 +104,7 @@ class MemberControllerTest {
     @Test
     void reactivateReturns200() throws Exception {
         given(memberService.reactivate(1L)).willReturn(new MemberResponse(
-                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now()));
+                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now(), 0L));
 
         mockMvc.perform(post("/api/v1/members/1/reactivate").with(admin).with(csrf()))
                 .andExpect(status().isOk())
@@ -124,7 +124,7 @@ class MemberControllerTest {
                 .willThrow(new BusinessException(ErrorCode.MEMBER_DEACTIVATED));
 
         mockMvc.perform(put("/api/v1/members/1").with(admin).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"after\"}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"after\",\"version\":0}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MEMBER_DEACTIVATED"));
     }

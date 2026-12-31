@@ -62,7 +62,7 @@ class MemberApiIntegrationTest {
                 .andExpect(jsonPath("$.code").value("CONFLICT"));
         mockMvc.perform(get(location).with(admin))
                 .andExpect(jsonPath("$.data.name").value("before"));
-        mockMvc.perform(write(put(location), "{\"name\":\"after\"}"))
+        mockMvc.perform(write(put(location), "{\"name\":\"after\",\"version\":0}"))
                 .andExpect(jsonPath("$.data.name").value("after"));
         mockMvc.perform(delete(location).with(admin).with(csrf()))
                 .andExpect(jsonPath("$.data.status").value("DEACTIVATED"));
@@ -80,13 +80,29 @@ class MemberApiIntegrationTest {
         mockMvc.perform(delete(location).with(admin).with(csrf()))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(write(put(location), "{\"name\":\"after\"}"))
+        mockMvc.perform(write(put(location), "{\"name\":\"after\",\"version\":1}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("MEMBER_DEACTIVATED"));
         mockMvc.perform(post(location + "/reactivate").with(admin).with(csrf()))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"));
-        mockMvc.perform(write(put(location), "{\"name\":\"after\"}"))
+        mockMvc.perform(write(put(location), "{\"name\":\"after\",\"version\":2}"))
                 .andExpect(jsonPath("$.data.name").value("after"));
+    }
+
+    @Test
+    void staleVersionUpdateIsRejected() throws Exception {
+        String body = "{\"email\":\"version@example.com\",\"password\":\"password-1234\",\"name\":\"before\"}";
+        String location = mockMvc.perform(write(post("/api/v1/members"), body))
+                .andExpect(jsonPath("$.data.version").value(0))
+                .andReturn().getResponse().getHeader("Location");
+
+        mockMvc.perform(write(put(location), "{\"name\":\"first\",\"version\":0}"))
+                .andExpect(jsonPath("$.data.version").value(1));
+        mockMvc.perform(write(put(location), "{\"name\":\"second\",\"version\":0}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONCURRENT_UPDATE"));
+        mockMvc.perform(get(location).with(admin))
+                .andExpect(jsonPath("$.data.name").value("first"));
     }
 
     @Test

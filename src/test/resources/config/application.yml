@@ -1,0 +1,6 @@
+# 테스트 전용 값
+portal:
+  jwt:
+    secret: test-only-jwt-secret-0123456789abcdef
+  cors:
+    allowed-origins: http://localhost:3000

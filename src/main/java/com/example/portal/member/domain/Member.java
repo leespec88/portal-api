@@ -47,6 +47,10 @@ public class Member {
     @Column(nullable = false, length = 20)
     private MemberStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private MemberRole role;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
@@ -60,6 +64,7 @@ public class Member {
         this.passwordHash = passwordHash;
         this.name = name;
         this.status = MemberStatus.ACTIVE;
+        this.role = MemberRole.USER;
     }
 
     public static Member create(String email, String passwordHash, String name) {
@@ -68,6 +73,10 @@ public class Member {
 
     public void changeName(String name) {
         this.name = name;
+    }
+
+    public void changeRole(MemberRole role) {
+        this.role = role;
     }
 
     public void deactivate() {

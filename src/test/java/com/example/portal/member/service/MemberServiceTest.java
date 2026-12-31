@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.example.portal.auth.service.RefreshTokenService;
 import com.example.portal.global.error.BusinessException;
 import com.example.portal.global.error.ErrorCode;
 import com.example.portal.member.domain.Member;
@@ -35,11 +36,14 @@ class MemberServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private RefreshTokenService refreshTokenService;
+
     private MemberService memberService;
 
     @BeforeEach
     void setUp() {
-        memberService = new MemberService(memberRepository, passwordEncoder);
+        memberService = new MemberService(memberRepository, passwordEncoder, refreshTokenService);
     }
 
     private final MemberCreateRequest request =

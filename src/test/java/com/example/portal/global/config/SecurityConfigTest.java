@@ -29,10 +29,10 @@ class SecurityConfigTest {
     }
 
     @Test
-    void postWithoutCsrfTokenReturns403() throws Exception {
+    void postWithoutAuthenticationReturns401() throws Exception {
         mockMvc.perform(post("/api/v1/protected"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"));
     }
 
     @Test

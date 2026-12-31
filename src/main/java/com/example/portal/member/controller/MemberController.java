@@ -4,6 +4,7 @@ import com.example.portal.global.response.ApiResponse;
 import com.example.portal.member.dto.MemberCreateRequest;
 import com.example.portal.member.dto.MemberPageResponse;
 import com.example.portal.member.dto.MemberResponse;
+import com.example.portal.member.dto.MemberRoleUpdateRequest;
 import com.example.portal.member.dto.MemberUpdateRequest;
 import com.example.portal.member.service.MemberService;
 import jakarta.validation.Valid;
@@ -12,6 +13,8 @@ import jakarta.validation.constraints.Min;
 import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -56,6 +59,14 @@ public class MemberController {
     public ApiResponse<MemberResponse> update(
             @PathVariable("id") Long id, @Valid @RequestBody MemberUpdateRequest request) {
         return ApiResponse.of(memberService.update(id, request));
+    }
+
+    @PutMapping("/{id}/role")
+    public ApiResponse<MemberResponse> changeRole(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody MemberRoleUpdateRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.of(memberService.changeRole(id, request, Long.valueOf(jwt.getSubject())));
     }
 
     @PostMapping("/{id}/reactivate")

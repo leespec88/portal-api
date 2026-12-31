@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.portal.global.config.SecurityConfig;
 import com.example.portal.global.error.BusinessException;
 import com.example.portal.global.error.ErrorCode;
+import com.example.portal.member.domain.MemberRole;
 import com.example.portal.member.domain.MemberStatus;
 import com.example.portal.member.dto.MemberResponse;
 import com.example.portal.member.service.MemberService;
@@ -48,7 +49,7 @@ class MemberControllerTest {
     @Test
     void createReturns201WithLocationAndWithoutPassword() throws Exception {
         given(memberService.create(any())).willReturn(new MemberResponse(
-                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now(), 0L));
+                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, MemberRole.USER, Instant.now(), Instant.now(), 0L));
 
         mockMvc.perform(createRequest(VALID_BODY).with(admin))
                 .andExpect(status().isCreated())
@@ -104,7 +105,7 @@ class MemberControllerTest {
     @Test
     void reactivateReturns200() throws Exception {
         given(memberService.reactivate(1L)).willReturn(new MemberResponse(
-                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now(), 0L));
+                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, MemberRole.USER, Instant.now(), Instant.now(), 0L));
 
         mockMvc.perform(post("/api/v1/members/1/reactivate").with(admin).with(csrf()))
                 .andExpect(status().isOk())

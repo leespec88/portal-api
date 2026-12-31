@@ -1,11 +1,13 @@
 package com.example.portal.member.dto;
 
 import com.example.portal.member.domain.Member;
+import com.example.portal.member.domain.MemberRole;
 import com.example.portal.member.domain.MemberStatus;
 import java.time.Instant;
 
 public record MemberResponse(
-        Long id, String email, String name, MemberStatus status, Instant createdAt, Instant updatedAt,
+        Long id, String email, String name, MemberStatus status, MemberRole role,
+        Instant createdAt, Instant updatedAt,
         long version) {
 
     public static MemberResponse from(Member member) {
@@ -14,6 +16,7 @@ public record MemberResponse(
                 member.getEmail(),
                 member.getName(),
                 member.getStatus(),
+                member.getRole(),
                 member.getCreatedAt(),
                 member.getUpdatedAt(),
                 member.getVersion());

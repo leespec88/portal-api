@@ -12,7 +12,6 @@
 | `DB_URL` | JDBC URL | `jdbc:postgresql://localhost:5432/portal` |
 | `DB_USERNAME` | DB 사용자 | `portal` |
 | `DB_PASSWORD` | DB 비밀번호 | 없음 (필수) |
-| `SLACK_WEBHOOK_URL` | Claude Code Slack 알림용 webhook URL. 프로젝트 루트 `.env`에 설정 | 없음 (선택) |
 
 ## 실행
 ```bash

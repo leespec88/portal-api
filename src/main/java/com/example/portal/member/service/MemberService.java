@@ -3,6 +3,7 @@ package com.example.portal.member.service;
 import com.example.portal.global.error.BusinessException;
 import com.example.portal.global.error.ErrorCode;
 import com.example.portal.member.domain.Member;
+import com.example.portal.member.domain.MemberStatus;
 import com.example.portal.member.dto.MemberCreateRequest;
 import com.example.portal.member.dto.MemberPageResponse;
 import com.example.portal.member.dto.MemberResponse;
@@ -51,6 +52,9 @@ public class MemberService {
     @Transactional
     public MemberResponse update(Long id, MemberUpdateRequest request) {
         Member member = find(id);
+        if (member.getStatus() == MemberStatus.DEACTIVATED) {
+            throw new BusinessException(ErrorCode.MEMBER_DEACTIVATED);
+        }
         member.changeName(request.name());
         // 응답의 updatedAt이 갱신된 값이 되도록 먼저 flush한다.
         memberRepository.flush();
@@ -61,6 +65,14 @@ public class MemberService {
     public MemberResponse deactivate(Long id) {
         Member member = find(id);
         member.deactivate();
+        memberRepository.flush();
+        return MemberResponse.from(member);
+    }
+
+    @Transactional
+    public MemberResponse reactivate(Long id) {
+        Member member = find(id);
+        member.reactivate();
         memberRepository.flush();
         return MemberResponse.from(member);
     }

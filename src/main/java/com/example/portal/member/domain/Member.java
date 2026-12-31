@@ -73,4 +73,8 @@ public class Member {
     public void deactivate() {
         this.status = MemberStatus.DEACTIVATED;
     }
+
+    public void reactivate() {
+        this.status = MemberStatus.ACTIVE;
+    }
 }

@@ -72,6 +72,24 @@ class MemberApiIntegrationTest {
     }
 
     @Test
+    void deactivatedMemberCanBeUpdatedOnlyAfterReactivation() throws Exception {
+        String body = "{\"email\":\"reactivate@example.com\",\"password\":\"password-1234\",\"name\":\"before\"}";
+        String location = mockMvc.perform(write(post("/api/v1/members"), body))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        mockMvc.perform(delete(location).with(admin).with(csrf()))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(write(put(location), "{\"name\":\"after\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEMBER_DEACTIVATED"));
+        mockMvc.perform(post(location + "/reactivate").with(admin).with(csrf()))
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+        mockMvc.perform(write(put(location), "{\"name\":\"after\"}"))
+                .andExpect(jsonPath("$.data.name").value("after"));
+    }
+
+    @Test
     void constraintViolationDoesNotExposeColumnValues(CapturedOutput output) {
         memberRepository.saveAndFlush(Member.create("leak@example.com", "secret-hash", "first"));
 
@@ -86,7 +104,8 @@ class MemberApiIntegrationTest {
     void apiDocsIncludeMemberApi() throws Exception {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(jsonPath("$.paths['/api/v1/members']").exists())
-                .andExpect(jsonPath("$.paths['/api/v1/members/{id}']").exists());
+                .andExpect(jsonPath("$.paths['/api/v1/members/{id}']").exists())
+                .andExpect(jsonPath("$.paths['/api/v1/members/{id}/reactivate'].post").exists());
     }
 
     private MockHttpServletRequestBuilder write(MockHttpServletRequestBuilder request, String body) {

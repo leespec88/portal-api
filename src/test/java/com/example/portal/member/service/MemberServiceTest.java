@@ -95,6 +95,41 @@ class MemberServiceTest {
         assertThat(memberService.deactivate(1L).status()).isEqualTo(MemberStatus.DEACTIVATED);
     }
 
+    @Test
+    void updateDeactivatedMemberIsRejected() {
+        Member member = Member.create("tester@example.com", "hashed", "홍길동");
+        member.deactivate();
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
+
+        assertErrorCode(() -> memberService.update(1L, new MemberUpdateRequest("after")),
+                ErrorCode.MEMBER_DEACTIVATED);
+        assertThat(member.getName()).isEqualTo("홍길동");
+    }
+
+    @Test
+    void reactivateChangesStatus() {
+        Member member = Member.create("tester@example.com", "hashed", "홍길동");
+        member.deactivate();
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
+
+        assertThat(memberService.reactivate(1L).status()).isEqualTo(MemberStatus.ACTIVE);
+    }
+
+    @Test
+    void reactivateActiveMemberKeepsStatus() {
+        given(memberRepository.findById(1L))
+                .willReturn(Optional.of(Member.create("tester@example.com", "hashed", "홍길동")));
+
+        assertThat(memberService.reactivate(1L).status()).isEqualTo(MemberStatus.ACTIVE);
+    }
+
+    @Test
+    void reactivateUnknownIdThrowsNotFound() {
+        given(memberRepository.findById(1L)).willReturn(Optional.empty());
+
+        assertErrorCode(() -> memberService.reactivate(1L), ErrorCode.NOT_FOUND);
+    }
+
     private void assertErrorCode(Runnable action, ErrorCode errorCode) {
         assertThatThrownBy(action::run)
                 .isInstanceOfSatisfying(BusinessException.class,

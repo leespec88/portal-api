@@ -1,12 +1,14 @@
 package com.example.portal.member.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -97,6 +99,34 @@ class MemberControllerTest {
         mockMvc.perform(createRequest(VALID_BODY).with(user("tester")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void reactivateReturns200() throws Exception {
+        given(memberService.reactivate(1L)).willReturn(new MemberResponse(
+                1L, "tester@example.com", "tester", MemberStatus.ACTIVE, Instant.now(), Instant.now()));
+
+        mockMvc.perform(post("/api/v1/members/1/reactivate").with(admin).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("ACTIVE"));
+    }
+
+    @Test
+    void nonAdminReactivateReturns403() throws Exception {
+        mockMvc.perform(post("/api/v1/members/1/reactivate").with(user("tester")).with(csrf()))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(memberService);
+    }
+
+    @Test
+    void updateDeactivatedMemberReturns409() throws Exception {
+        given(memberService.update(eq(1L), any()))
+                .willThrow(new BusinessException(ErrorCode.MEMBER_DEACTIVATED));
+
+        mockMvc.perform(put("/api/v1/members/1").with(admin).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"after\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("MEMBER_DEACTIVATED"));
     }
 
     private MockHttpServletRequestBuilder createRequest(String body) {

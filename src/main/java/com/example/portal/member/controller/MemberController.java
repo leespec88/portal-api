@@ -58,6 +58,11 @@ public class MemberController {
         return ApiResponse.of(memberService.update(id, request));
     }
 
+    @PostMapping("/{id}/reactivate")
+    public ApiResponse<MemberResponse> reactivate(@PathVariable("id") Long id) {
+        return ApiResponse.of(memberService.reactivate(id));
+    }
+
     @DeleteMapping("/{id}")
     public ApiResponse<MemberResponse> deactivate(@PathVariable("id") Long id) {
         return ApiResponse.of(memberService.deactivate(id));
